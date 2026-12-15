@@ -6,16 +6,16 @@
 
 Open [html/index.html](../../html/index.html) in a WebGL-capable browser. Select **English**, then **Open the local simulation yard** for the exercises below. For a road mission choose **Choose a geographic area** instead, load Aden or Paris offline, request a route suggestion and start. [OPEN-GEO.cmd](../../OPEN-GEO.cmd) starts the Python 3 helper for live OSM imports. Maps and Street View are optional; place search also uses the Geocoding API. [Map data](GEO-DATA.md) · [Settings and key storage](../LOCAL-API.md).
 
-**Robot platforms:** Choose Robot platforms from the local station or open [html/fleet.html](../../html/fleet.html). Select Industrial, Precision Farm, Aerial or Subsea and compare readings while moving and at a sampling station. The catalogue has 64 instruments in v0.1.1 and 73 in the working tree. Fitted sensors can have no return. Each three-station mission records valid samples with timestamps. Check the four missions with `node tests/fleet-test.js` and `node tests/fleet-browser-test.js`. The models do not simulate full fluid or flight physics.
+**Robot platforms:** Choose Robot platforms from the local station or open [html/fleet.html](../../html/fleet.html). Select Industrial, Precision Farm, Aerial or Subsea and compare readings while moving and at a sampling station. The catalogue has 64 instruments in v0.1.1 and 73 in v0.2.0. Fitted sensors can have no return. Each three-station mission records valid samples with timestamps. Check the four missions with `node tests/fleet-test.js` and `node tests/fleet-browser-test.js`. The models do not simulate full fluid or flight physics.
 
-**[Working tree only](../../CHANGELOG.md#unreleased):** From the initial chooser, Aerial survey lab and Subsea observatory open [Survey Atlas](../../html/survey.html?lang=en), not the platform lab. Select **Instrument lab** there to switch to the matching platform. For indoor missions use the [planning lab](../../html/datacenter.html?lang=en) or [server patrols](../DC-RESEARCH.md#server-patrols).
+**[New in v0.2.0](../../CHANGELOG.md):** From the initial chooser, Aerial survey lab and Subsea observatory open [Survey Atlas](../../html/survey.html?lang=en), not the platform lab. Select **Instrument lab** there to switch to the matching platform. For indoor missions use the [planning lab](../../html/datacenter.html?lang=en) or [server patrols](../DC-RESEARCH.md#server-patrols).
 
 ## Manual drive
 
-Select **Take control** in the station or platform lab. On mapped roads, start a mission first. In the working tree you can also take over while the indoor base is travelling or before or during a survey. The inspection arm remains automatic.
+Select **Take control** in the station or platform lab. On mapped roads, start a mission first. You can also take over while the indoor base is travelling or before or during a survey. The inspection arm remains automatic.
 
 - Use the floating stick, arrows or WASD. Release to stop. Space brakes; the emergency stop stays latched until explicitly reset. Return to autonomy resumes from the current pose.
-- In the working tree, `M` toggles control, Shift boosts and `C` cycles cameras. In air or water use J/L to strafe and E/Q to rise or descend.
+- `M` toggles control, Shift boosts and `C` cycles cameras. In air or water use J/L to strafe and E/Q to rise or descend.
 - On a standard gamepad, the left stick steers and drives; the right stick controls lateral and vertical movement where available. RT boosts, B brakes, Y cycles cameras and Start toggles control.
 
 ## Random field experiments

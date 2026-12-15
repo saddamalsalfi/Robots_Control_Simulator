@@ -1,6 +1,6 @@
 # Local HTTP service and configuration
 
-**Working tree (Unreleased).** Open [html/index.html](../html/index.html) directly for bundled offline missions. The optional Python helper adds custom OpenStreetMap imports and shared project settings. The **v0.1.1** helper has only the geographic endpoint and serves its directory; the project and planner APIs below require the working tree.
+**Version 0.2.0.** Open [html/index.html](../html/index.html) directly for bundled offline missions. The optional Python helper adds custom OpenStreetMap imports and shared project settings. The **v0.1.1** helper has only the geographic endpoint and serves its directory; the project and planner APIs below require v0.2.0.
 
 ## Startup
 
@@ -10,7 +10,7 @@ Use standard-library Python 3 from the project root. Keep [geo-serve.py](../geo-
 python geo-serve.py 8765 --no-browser
 ```
 
-1. Open <http://127.0.0.1:8765/api/project/status>. With no saved or imported keys, expect HTTP 200 and `{"service": "robots-control-simulator", "maps": false, "gemini": false}`. The flags indicate stored values, not successful provider authentication. If this path is missing, check that you started the working-tree helper, not v0.1.1.
+1. Open <http://127.0.0.1:8765/api/project/status>. With no saved or imported keys, expect HTTP 200 and `{"service": "robots-control-simulator", "maps": false, "gemini": false}`. The flags indicate stored values, not successful provider authentication. If this path is missing, check that you started the v0.2.0 helper, not v0.1.1.
 2. Open <http://127.0.0.1:8765/geo.html?local=1> or choose a page below. All pages share the same process. No database or package installation is required.
 3. Stop the serving process with `Ctrl+C`. If another application or an older helper occupies the port, stop it or use `python geo-serve.py 0 --no-browser` and follow the printed URL. The port is positional; place it before flags.
 

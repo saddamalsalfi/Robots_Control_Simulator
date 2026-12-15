@@ -2,12 +2,10 @@ cff-version: "1.2.0"
 message: "If you use Robots Control Simulator in your research or teaching, please cite the software using the metadata below."
 type: software
 title: "Robots Control Simulator"
-version: "0.1.1"
-# Version-specific: remove before tagging a new version, then insert its minted DOI.
-doi: "10.5281/zenodo.24955903"
-date-released: "2026-12-08"
+version: "0.2.0"
+date-released: "2026-12-16"
 repository-code: "https://github.com/saddamalsalfi/Robots_Control_Simulator"
-url: "https://github.com/saddamalsalfi/Robots_Control_Simulator/releases/tag/v0.1.1"
+url: "https://github.com/saddamalsalfi/Robots_Control_Simulator/releases/tag/v0.2.0"
 authors:
   - given-names: "Saddam"
     family-names: "Al-Slfi"

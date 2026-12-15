@@ -14,18 +14,18 @@ If Start is disabled, confirm the area and request a connected route. Pause to c
 
 ![Paused geographic mission in Aden: street plan with an onboard camera inset and a tracked pedestrian](docs/images/geo-watch-lens.png)
 
-## Choose an experiment by version
+## Choose an experiment
 
-[VERSION](VERSION) records **v0.1.1**. These four experiments are in both the release and the working tree. The second table covers [unreleased changes](CHANGELOG.md#unreleased).
+[Version 0.2.0](VERSION) includes all the experiments below. See the [changelog](CHANGELOG.md) for the full list of changes.
 
 | Field | Try this | What to look for |
 |---|---|---|
 | [Control station](html/index.html) | Open the local simulation yard and dispatch a destination or take the controls. | Synthetic traffic, weather, sensor faults, measured cuboids and automatic braking. |
 | [Geographic field](html/geo.html) | Compare a temporary barrier on the suggested Aden and Paris routes with seed `12`. | The robot waits in Aden and detours in Paris. Roads and footprints come from OpenStreetMap; the camera is rendered, not Street View or live traffic. |
-| [Platform lab](html/fleet.html) | Compare a soil probe reading while moving with a sample taken at a station. | Industrial, farm, aerial and subsea platforms. The release has 64 reference instruments; availability depends on equipment and sampling conditions. |
+| [Platform lab](html/fleet.html) | Compare a soil probe reading while moving with a sample taken at a station. | Industrial, farm, aerial and subsea platforms. The catalogue has 73 instruments; availability depends on equipment and sampling conditions. |
 | [Classic prediction lab](html/classic.html) | Freeze a prediction at a junction and advance two seconds. | Synthetic RGB-D and odometry; compare constant velocity with up to three motion hypotheses at 0.5, 1 and 2 seconds. |
 
-### Working tree only
+### New in v0.2.0
 
 | Experiment | Start here | Details |
 |---|---|---|
@@ -44,9 +44,9 @@ For a custom OpenStreetMap area or Google Maps, run this command from the reposi
 python geo-serve.py 8765 --no-browser
 ```
 
-On Windows, [OPEN-GEO.cmd](OPEN-GEO.cmd) opens the geographic field. The working tree adds [OPEN-SURVEY.cmd](OPEN-SURVEY.cmd) for the atlas and [OPEN-DC-GEMINI.cmd](OPEN-DC-GEMINI.cmd) for the planning lab. All three use the same helper. With the working-tree helper, [project status](http://127.0.0.1:8765/api/project/status) returns `robots-control-simulator` even without keys.
+On Windows, [OPEN-GEO.cmd](OPEN-GEO.cmd) opens the geographic field. Use [OPEN-SURVEY.cmd](OPEN-SURVEY.cmd) for the atlas and [OPEN-DC-GEMINI.cmd](OPEN-DC-GEMINI.cmd) for the planning lab. All three use the same helper. [Project status](http://127.0.0.1:8765/api/project/status) returns `robots-control-simulator` even without keys.
 
-**In the working tree**, the helper saves keys in plain text in the project-root `.env` by default. This includes a Maps key entered when connecting through the local HTTP page. Set `RCS_SETTINGS_DIR` to choose another directory. Keep that file out of shared copies and older release folders. [Project keys and Gemini model selection](docs/DC-RESEARCH.md) · [API, configuration and errors](docs/LOCAL-API.md) · [Trying the working tree from v0.1.1](CHANGELOG.md#trying-the-working-tree).
+The helper saves keys in plain text in the project-root `.env` by default. This includes a Maps key entered when connecting through the local HTTP page. Set `RCS_SETTINGS_DIR` to choose another directory. Keep that file out of shared copies and older release folders. [Project keys and Gemini model selection](docs/DC-RESEARCH.md) · [API, configuration and errors](docs/LOCAL-API.md) · [Upgrading from v0.1.1](CHANGELOG.md#upgrading-from-v011).
 
 ## Architecture and repository map
 
@@ -118,8 +118,8 @@ Email: [saddamalsalfi@qau.edu.ye](mailto:saddamalsalfi@qau.edu.ye) · ORCID: [00
 
 This project was submitted for the **Robotics and Perception** course under the supervision of **[Dr. Marwa Al-Hadi](https://orcid.org/0009-0000-4839-2523)**, Course Instructor (Robotics and Perception) and Research Supervisor, Faculty of Computer and Information Technology, Sana'a University, Sana'a, Yemen.
 
-**Cite the software:** Al-Slfi, S. (2026). *Robots Control Simulator* (Version 0.1.1) [Computer software]. [GitHub release](https://github.com/saddamalsalfi/Robots_Control_Simulator/releases/tag/v0.1.1). Archived version (Zenodo DOI): [10.5281/zenodo.24955903](https://doi.org/10.5281/zenodo.24955903). All versions: [10.5281/zenodo.24955902](https://doi.org/10.5281/zenodo.24955902). Machine-readable citation: [CITATION.cff](CITATION.cff).
+**Cite the software:** Al-Slfi, S. (2026). *Robots Control Simulator* (Version 0.2.0) [Computer software]. [GitHub release](https://github.com/saddamalsalfi/Robots_Control_Simulator/releases/tag/v0.2.0). Zenodo concept DOI (all versions): [10.5281/zenodo.24955902](https://doi.org/10.5281/zenodo.24955902). Machine-readable citation: [CITATION.cff](CITATION.cff).
 
 ## Status, rights and next steps
 
-Current release: **[v0.1.1](https://github.com/saddamalsalfi/Robots_Control_Simulator/releases/tag/v0.1.1)**. This patch packages the academic citation and licensing information. The repository version is recorded in [VERSION](VERSION). Code owned by Saddam Al-Slfi is licensed under the [MIT License](LICENSE). Third-party libraries, map data and other materials are not relicensed; see [licensing scope and notices](docs/RIGHTS.md). Proposed, not implemented: reduce crossing ID switches; add routine browser coverage to hosted CI. [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [Repository review](docs/HANDOVER.md).
+Current release: **[v0.2.0](https://github.com/saddamalsalfi/Robots_Control_Simulator/releases/tag/v0.2.0)**. The repository version is recorded in [VERSION](VERSION). Code owned by Saddam Al-Slfi is licensed under the [MIT License](LICENSE). Third-party libraries, map data and other materials are not relicensed; see [licensing scope and notices](docs/RIGHTS.md). Proposed, not implemented: reduce crossing ID switches; add routine browser coverage to hosted CI. [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [Repository review](docs/HANDOVER.md).

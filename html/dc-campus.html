@@ -1,0 +1,64 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Robots Control Simulator | Deployment halls</title><link rel="stylesheet" href="../css/dc-campus.css"><link rel="stylesheet" href="../css/mission-payload.css"><link rel="stylesheet" href="../css/teleop.css"></head><body>
+<header><div><small>Robots Control Simulator　/　DC-01</small><h1 data-t="title"></h1></div><nav><button id="pilotOpen" type="button" disabled></button><a id="lab" href="datacenter.html" data-t="lab"></a><button id="lang"></button><button id="full" aria-label="Fullscreen">⛶</button></nav></header>
+<main><section class="board"><div class="cards"><div><strong>3</strong><span data-t="rooms"></span></div><div><strong>600</strong><span data-t="racks"></span></div><div><strong id="nservers"></strong><span data-t="servers"></span></div><div><strong>3,888 m²</strong><span data-t="area"></span></div></div>
+<div class="scene"><canvas id="view"></canvas><span class="stamp" id="feed"></span><div class="patrolHUD"><div><b id="phaseName"></b><strong dir="ltr" id="count"></strong></div><progress id="progress" max="1" value="0"></progress><div id="breakdown"></div></div><span id="gl" hidden data-t="gl"></span></div>
+<section class="plan"><div class="bar"><b data-t="map"></b><div class="legend"><span data-t="pending"></span><span data-t="checked"></span><span data-t="alerts"></span></div><small id="route"></small></div><canvas id="map"></canvas></section></section>
+<aside><small>01　/　DISPATCH</small><h2 data-t="order"></h2><div class="ops-actions">
+ <button id="scheduleOpen"><span data-t="schedule"></span> <b id="jobCount">0</b></button>
+ <button id="recordsOpen" data-t="records"></button>
+</div>
+<button id="lastReport" data-t="lastReport" hidden></button>
+<div id="nextRun" hidden></div><label><span data-t="scope"></span><select id="scope"><option value="one" data-t="one"></option><option value="all" data-t="sweep"></option><option value="group" data-t="group"></option></select></label>
+<div id="singleFields"><p data-t="help"></p>
+<div class="grid"><label><span data-t="room"></span><select id="room"></select></label><label><span data-t="row"></span><select id="row"></select></label><label><span data-t="cab"></span><select id="cab"></select></label><label><span data-t="unit"></span><select id="unit"></select></label></div>
+<label><input type="checkbox" id="tour"> <span data-t="tour"></span></label></div>
+<div id="groupFields" hidden>
+ <fieldset><legend data-t="rooms"></legend><div class="room-pick" dir="ltr"><label><input type="checkbox" value="A" checked>A</label><label><input type="checkbox" value="B" checked>B</label><label><input type="checkbox" value="C" checked>C</label></div></fieldset>
+ <div class="grid"><label><span data-t="row"></span><select id="rowFilter"></select></label><label><span data-t="unit"></span><select id="slotFilter"></select></label></div>
+ <label><span data-t="rule"></span><select id="rule"><option value="any" data-t="any"></option><option value="never" data-t="never"></option><option value="before" data-t="before"></option><option value="age" data-t="age"></option><option value="alerts" data-t="alerts"></option></select></label>
+ <label hidden id="dateField"><span data-t="dateLabel"></span><input type="date" id="before"></label>
+ <label hidden id="ageField"><span data-t="daysLabel"></span><input id="days" type="number" min="1" max="3650" value="7"></label>
+</div>
+<label><span data-t="fill"></span><select id="fill"><option>4</option><option selected>8</option><option>16</option></select></label>
+<label><input type="checkbox" id="block"> <span data-t="block"></span></label>
+<label><input type="checkbox" id="home" checked> <span data-t="autoHome"></span></label>
+<div id="estimate"></div>
+<div class="actions"><button id="start" class="primary"></button><button id="return" data-t="goHome"></button></div>
+<div id="message" role="status"></div>
+<h2 data-t="monitor"></h2>
+<div class="grid"><label><span data-t="cam"></span><select id="camera"><option value="all" data-t="all"></option><option value="room" data-t="roomCam"></option><option value="chase" data-t="chase"></option><option value="lens" data-t="lens"></option><option value="wrist" data-t="wrist"></option></select></label><label><span data-t="speed"></span><select id="rate"><option>1</option><option>8</option><option>32</option><option>64</option><option>256</option><option>1024</option></select></label></div>
+<output id="status"></output><button id="reset" data-t="reset"></button><output id="evidence" aria-live="polite"></output>
+<section class="facts"><small>02　/　CHENG ET AL. · 2026</small><h2 data-t="scale"></h2><p data-t="study"></p><p data-t="model"></p><a href="https://doi.org/10.1177/17298806261450661" target="_blank" rel="noopener" data-t="source"></a></section></aside></main>
+<dialog id="finalReport" aria-labelledby="reportTitle" aria-describedby="reportState">
+ <div class="bar"><div><small dir="ltr">Robots Control Simulator　/　DC-01</small><h2 id="reportTitle"></h2></div><button id="reportClose" autofocus></button></div>
+ <div class="inside">
+  <div class="report-meta"><strong id="reportState"></strong><span id="reportBase"></span></div>
+  <p id="reportScope"></p>
+  <div id="reportStats"></div><div id="reportHalls"></div>
+  <div id="reportFacts"></div>
+  <p id="reportReasons"></p><div id="reportPriority"></div>
+  <footer><span id="reportDate"></span><button class="primary" id="reportPrint"></button></footer>
+ </div>
+</dialog>
+<dialog id="scheduleDialog" aria-labelledby="scheduleTitle">
+ <div class="bar"><h2 id="scheduleTitle" data-t="schedule"></h2><button data-close="scheduleDialog" data-t="close"></button></div>
+ <div class="inside"><div id="newJob">
+ <p id="schedulePlan"></p>
+ <div class="jobGrid"><label><span data-t="firstRun"></span><input type="datetime-local" id="when" required></label>
+ <label><span data-t="repeat"></span><select id="repeat"><option value="once" data-t="once"></option><option value="hourly" data-t="hourly"></option><option value="daily" data-t="daily" selected></option><option value="weekly" data-t="weekly"></option></select></label>
+ <button class="primary" id="saveJob" data-t="addJob"></button></div></div>
+ <output id="jobNotice" role="status"></output><p data-t="timerHelp"></p>
+ <h3 data-t="upcoming"></h3><div id="jobs"></div>
+ <h3 data-t="recent"></h3><div id="runs"></div></div>
+</dialog>
+<dialog id="recordDialog" aria-labelledby="recordTitle">
+ <div class="bar"><h2 id="recordTitle" data-t="records"></h2><button data-close="recordDialog" data-t="close"></button></div>
+ <div class="inside"><p data-t="recordHelp"></p><div class="jobGrid">
+ <label><span data-t="find"></span><input id="find" type="search" dir="ltr" placeholder="A-01-03/U02"></label>
+ <label><span data-t="show"></span><select id="recordFilter"><option value="any" data-t="any"></option><option value="alerts" data-t="alerts"></option><option value="never" data-t="never"></option><option value="checked" data-t="checked"></option></select></label>
+ <button id="csv">CSV ↓</button></div>
+ <div class="bar"><span id="recordTotal"></span><button id="prevPage" data-t="prev"></button><button id="nextPage" data-t="next"></button></div>
+ <div class="tbl"><table><thead><tr><th data-t="server"></th><th data-t="last"></th><th>°C</th><th>LED</th><th data-t="visits"></th></tr></thead><tbody id="rows"></tbody></table></div>
+ </div>
+</dialog>
+<script src="../js/rcs-storage.js"></script><script src="../js/robot-acoustics.js"></script><script src="../js/mission-payload-ui.js"></script><script src="../vendor/three.min.js"></script><script src="../js/dc-missions.js"></script><script src="../js/dc-core.js"></script><script src="../js/teleop.js"></script><script src="../js/dc-drive.js"></script><script src="../js/dc-scene.js"></script><script src="../js/dc-facility.js"></script><script src="../js/dc-campus-view.js"></script><script src="../js/dc-patrol.js"></script><script src="../js/dc-report.js"></script><script src="../js/dc-campus-ui.js"></script></body></html>

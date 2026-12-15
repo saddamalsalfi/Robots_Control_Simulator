@@ -16,6 +16,6 @@ jobs:
           package-manager-cache: false
       - run: node scripts/verify.cjs
       - run: node scripts/test.cjs core
-      - run: node tests/release-check.js index.html
-      - run: node tests/geo-view-check.js geo.html
+      - run: node tests/release-check.js html/index.html
+      - run: node tests/geo-view-check.js html/geo.html
       - run: python3 -I -B tests/helper_smoke.py

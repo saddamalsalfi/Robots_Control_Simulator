@@ -1,5 +1,5 @@
 'use strict';
-const assert=require('node:assert/strict');global.Optics=require('../instrumentation');const V=require('../volume');
+const assert=require('node:assert/strict');global.Optics=require('../js/instrumentation');const V=require('../js/volume');
 const cam={near:.1,far:40,fov:60,aspect:1.6,matrixWorld:{elements:[1,0,0,0,0,1,0,0,0,0,1,0,0,1.30,0,1]}},W=192,H=120;
 function sample(z,missing=false){let rgb=new Uint8Array(W*H*4),depth=new Uint8Array(rgb.length).fill(255);
 let d=Math.floor((cam.far-cam.near*cam.far/z)/(cam.far-cam.near)*4294967296);

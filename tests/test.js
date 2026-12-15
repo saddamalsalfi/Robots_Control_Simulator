@@ -1,5 +1,5 @@
 'use strict';
-const assert=require('node:assert/strict'),{world}=require('../world'),{Robot,Sync}=require('../robot'),M=require('../math'),E=require('../evaluation');
+const assert=require('node:assert/strict'),{world}=require('../js/world'),{Robot,Sync}=require('../js/robot'),M=require('../js/math'),E=require('../js/evaluation');
 function run(scene,seed=17){let w=world(scene,seed),r=new Robot();return Array.from({length:91},(_,k)=>{let b=w.packet(k);r.feed('odom',b.odom);r.feed('rgb',b.rgb);return r.feed('depth',b.depth)})}
 function check(n,fn){fn();console.log('PASS '+n)}
 check('synchronization, stale and skewed packets',()=>{let s=new Sync();assert.equal(s.put('rgb',{t:0}),null);s.put('depth',{t:.15});assert.equal(s.put('odom',{t:0}),null);assert.equal(s.put('depth',{t:.01}).rgb.t,0);s.put('rgb',{t:0});s.put('odom',{t:0});assert.equal(s.put('depth',{t:0}),null)});

@@ -1,0 +1,40 @@
+'use strict';
+const {root, outputs} = require('../scripts/paths.cjs');
+// Optional browser integration test. Node >=22, Chromium/Edge locally installed.
+const {spawn}=require('node:child_process'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{pathToFileURL}=require('node:url'),assert=require('node:assert/strict');
+const exe=process.env.CHROME_BIN||'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+(async()=>{let dir=fs.mkdtempSync(path.join(os.tmpdir(),'motion-lab-test-')),p=spawn(exe,['--headless=new','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-extensions','--no-first-run','--disable-background-networking','--remote-debugging-port=0','--user-data-dir='+dir,'about:blank'],{stdio:'ignore',windowsHide:true}),socket;
+try{let port;for(let i=0;i<140;i++){await new Promise(r=>setTimeout(r,100));try{port=fs.readFileSync(path.join(dir,'DevToolsActivePort'),'utf8').split('\n')[0];break}catch{}}assert(port,'debugging port');let tabs=await(await fetch('http://127.0.0.1:'+port+'/json/list')).json();socket=new WebSocket(tabs.find(t=>t.type==='page').webSocketDebuggerUrl);await new Promise((r,j)=>{socket.onopen=r;socket.onerror=j});let id=0,pending=new Map(),faults=[];
+socket.onmessage=e=>{let m=JSON.parse(e.data);if(m.method==='Runtime.exceptionThrown')faults.push(m.params.exceptionDetails.exception?.description||m.params.exceptionDetails.text);if(m.id&&pending.has(m.id)){let [r,j]=pending.get(m.id);pending.delete(m.id);m.error?j(Error(m.error.message)):r(m.result)}};
+function send(method,params={}){return new Promise((r,j)=>{let n=++id;pending.set(n,[r,j]);socket.send(JSON.stringify({id:n,method,params}))})}
+async function ev(expression){let v=await send('Runtime.evaluate',{expression,returnByValue:true,userGesture:true});assert(!v.exceptionDetails,v.exceptionDetails?.text);return v.result.value}
+await send('Runtime.enable');await send('Emulation.setDeviceMetricsOverride',{width:1280,height:800,deviceScaleFactor:1,mobile:false});
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+const wait=async(expr,ms=70000)=>{const start=Date.now();while(Date.now()-start<ms){if(faults.length)throw Error(faults[0]);if(await ev(expr))return;await delay(80)}throw Error('Timed out: '+expr)};
+const open=file=>send('Page.navigate',{url:pathToFileURL(path.join(root,'html',file)).href});
+const click=id=>ev("document.getElementById("+JSON.stringify(id)+").click()");
+const set=(id,val)=>ev("(()=>{const el=document.getElementById("+JSON.stringify(id)+");el.value="+JSON.stringify(val)+";el.dispatchEvent(new Event('change'))})()");
+const shot=async name=>{const r=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(outputs,name+'.png'),Buffer.from(r.data,'base64'))};
+
+
+
+ const py=spawn(process.env.PYTHON||'python',['-B',path.join(root,'geo-serve.py'),'0','--survey','--no-browser'],{env:{...process.env,GEMINI_API_KEY:'',RCS_SETTINGS_DIR:dir},stdio:['ignore','pipe','pipe'],windowsHide:true});
+ try{
+ const url=await new Promise((res,rej)=>{const timer=setTimeout(()=>rej(Error('helper timeout')),10000);py.stdout.on('data',b=>{let m=String(b).match(/http:\/\/127\.0\.0\.1:\d+/);if(m){clearTimeout(timer);res(m[0])}})});
+ const nav=f=>send('Page.navigate',{url:url+'/'+f});await nav('survey.html?lang=en');await wait("Number(document.querySelector('#feed')?.dataset.rx)>0");
+ await click('projectKeys');await wait("!document.querySelector('.projectKeys button[type=submit]').disabled");await ev("let f=document.querySelector('.projectKeys form');f.elements.maps.value='map-fixture';f.elements.gemini.value='gemini-fixture';f.requestSubmit()");await wait("document.querySelector('.projectKeys output').textContent.includes('Saved')");await ev("document.querySelector('.projectKeys').close()");
+ await nav('survey.html?lang=en');await wait("document.querySelector('#observerFrame')?.dataset.camera==='chase'");
+ for(const camera of ['top','side']){await set('observer',camera);await wait("document.querySelector('#observerFrame').dataset.camera==="+JSON.stringify(camera))}await set('lens','down');await set('lens','rear');await wait("document.querySelector('#observerFrame').dataset.camera==='side'&&Number(document.querySelector('#feed').dataset.rx)>0");await click('fold');assert(await ev("document.querySelector('#pip').classList.contains('folded')"));await click('fold');
+ await ev("window.origOpen=window.open;window.open=(...args)=>(window.testPop=origOpen.apply(window,args))");await click('detach');assert(await ev("!!testPop?.document.querySelector('canvas')"));await ev("testPop.close()");await set('lens','forward');
+ await click('setup');await set('scenario','weather');await click('apply');await wait("document.querySelector('#state').textContent.includes('/ 6')");await click('pilotOpen');
+ await ev("document.querySelector('#pilotDeck').focus();document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyW',bubbles:true}))");await wait("document.querySelector('[data-gauge=speed] output').textContent!=='0.00 m/s'");await click('pdStop');await wait("document.querySelector('#pdAuto').disabled && document.querySelector('#pilotDeck').dataset.latched==='true'");await click('pdStop');await click('pdAuto');await shot('bridge-air');
+ await click('setup');await set('kind','sea');await set('scenario','perimeter');await click('apply');await set('observer','front');await wait("document.querySelector('#observerFrame').dataset.camera==='front'");await shot('bridge-sea');
+ await ev(`(()=>{window.mock={plans:[],bounds:[],pins:0};const m=mock;class Map{constructor(el,o){this.c=o.center}fitBounds(b){m.bounds.push(b)}addListener(k,f){m.click=f}getCenter(){return {lat:()=>this.c.lat,lng:()=>this.c.lng}}}class Polyline{constructor(){this.p=[]}setPath(p){this.p=p;m.plans.push(p)}getPath(){return {getLength:()=>this.p.length}}}class Circle{setCenter(){m.pins++}setMap(x){this.m=x}getMap(){return this.m}}class Rectangle{setBounds(){}}class Point{constructor(x,y){this.x=x;this.y=y}}class OverlayView{setMap(){}getProjection(){return {fromContainerPixelToLatLng:p=>({lat:()=>20.833-p.y*.00003,lng:()=>-156.742+p.x*.000025})}}}window.google={maps:{Map,Polyline,Circle,Rectangle,Point,OverlayView}}})()`);
+ await click('base');await click('connect');await wait("document.querySelector('#google').style.visibility==='visible'");await click('edit');await click('pen');const box=await ev("(()=>{let b=document.querySelector('#ink').getBoundingClientRect();return [b.left,b.top,b.width,b.height]})()");
+ async function mouse(type,x,y){await send('Input.dispatchMouseEvent',{type,x:box[0]+x*box[2],y:box[1]+y*box[3],button:'left',buttons:type==='mouseReleased'?0:1,clickCount:1})}
+ async function stroke(){await mouse('mousePressed',.25,.35);for(let i=1;i<=12;i++)await mouse('mouseMoved',.25+i*.04,.35+Math.sin(i*.28)*.23);await mouse('mouseReleased',.73,.30)}
+ await stroke();await wait("!document.querySelector('#undo').disabled");await click('undo');await wait("document.querySelector('#undo').disabled");await stroke();await click('edit');await wait("!document.querySelector('#go').disabled");assert(await ev("mock.plans.some(p=>p.length>=3) && mock.pins>0"));
+ await nav('datacenter.html?provider=gemini&lang=en');await wait("!document.querySelector('#loadModels')?.disabled && document.querySelector('#provider')?.value==='gemini'");assert.deepEqual(faults,[]);console.log('PASS: project key entry and reuse on localhost; Gemini catalog control ready; four tracking views and separate onboard selection, actual pop-out, pilot command / E-stop / handback, two contrasting scenarios, Google freehand + undo + commit (mock SDK).')
+ }finally{py.kill()}
+}finally{if(socket?.readyState===1){socket.send(JSON.stringify({id:99999,method:"Browser.close"}));await new Promise(r=>setTimeout(r,450));socket.close()}if(p.exitCode===null)p.kill();setTimeout(()=>{try{fs.rmSync(dir,{recursive:true,force:true,maxRetries:3,retryDelay:150})}catch{}},500)}})().catch(e=>{console.error(e);process.exitCode=1});
+

@@ -1,4 +1,4 @@
-# Marsad geographic data
+# Robots Control Simulator | Geographic data
 The two preloaded extracts in geo-samples.js are © OpenStreetMap contributors, distributed as a derived database under Open Data Commons Open Database License 1.0: https://opendatacommons.org/licenses/odbl/1-0/ . Attribution and source: https://www.openstreetmap.org/copyright .
 Fetched for this release on 2026-12-07 from the OSM read-only map endpoint https://api.openstreetmap.org/api/0.6/map.json . The sample supplies editable numeric OSM node IDs, coordinates, way identifiers, selected way tags and names as JavaScript data. No Google imagery or basemap tiles are bundled.
 - Aden / Crater: 12.780700, 45.033700. Original request used a bounding box extending approximately 310 m to each side. Default operating box: 300 m to each side (600 m across).

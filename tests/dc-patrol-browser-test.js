@@ -1,0 +1,62 @@
+'use strict';
+const {root, outputs} = require('../scripts/paths.cjs');
+// Optional browser integration test. Node >=22, Chromium/Edge locally installed.
+const {spawn}=require('node:child_process'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{pathToFileURL}=require('node:url'),assert=require('node:assert/strict');
+const exe=process.env.CHROME_BIN||'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+(async()=>{let dir=fs.mkdtempSync(path.join(os.tmpdir(),'motion-lab-test-')),p=spawn(exe,['--headless=new','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-extensions','--no-first-run','--disable-background-networking','--remote-debugging-port=0','--user-data-dir='+dir,'about:blank'],{stdio:'ignore',windowsHide:true}),socket;
+try{let port;for(let i=0;i<140;i++){await new Promise(r=>setTimeout(r,100));try{port=fs.readFileSync(path.join(dir,'DevToolsActivePort'),'utf8').split('\n')[0];break}catch{}}assert(port,'debugging port');let tabs=await(await fetch('http://127.0.0.1:'+port+'/json/list')).json();socket=new WebSocket(tabs.find(t=>t.type==='page').webSocketDebuggerUrl);await new Promise((r,j)=>{socket.onopen=r;socket.onerror=j});let id=0,pending=new Map(),faults=[];
+socket.onmessage=e=>{let m=JSON.parse(e.data);if(m.method==='Runtime.exceptionThrown')faults.push(m.params.exceptionDetails.exception?.description||m.params.exceptionDetails.text);if(m.id&&pending.has(m.id)){let [r,j]=pending.get(m.id);pending.delete(m.id);m.error?j(Error(m.error.message)):r(m.result)}};
+function send(method,params={}){return new Promise((r,j)=>{let n=++id;pending.set(n,[r,j]);socket.send(JSON.stringify({id:n,method,params}))})}
+async function ev(expression){let v=await send('Runtime.evaluate',{expression,returnByValue:true});assert(!v.exceptionDetails,v.exceptionDetails?.text);return v.result.value}
+await send('Runtime.enable');await send('Emulation.setDeviceMetricsOverride',{width:1280,height:800,deviceScaleFactor:1,mobile:false});
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+const wait=async(expr,ms=70000)=>{const start=Date.now();while(Date.now()-start<ms){if(await ev(expr))return;await delay(80)}throw Error('Timed out: '+expr)};
+const open=file=>send('Page.navigate',{url:pathToFileURL(path.join(root,'html',file)).href});
+const click=id=>ev("document.getElementById("+JSON.stringify(id)+").click()");
+const set=(id,val)=>ev("(()=>{const el=document.getElementById("+JSON.stringify(id)+");el.value="+JSON.stringify(val)+";el.dispatchEvent(new Event('change'))})()");
+const shot=async name=>{const r=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(outputs,name+'.png'),Buffer.from(r.data,'base64'))};
+
+const url=pathToFileURL(path.join(root,'html','dc-campus.html')).href+'?lang=ar';
+const db="JSON.parse(localStorage.getItem('rcs.dc.patrol.v1'))";
+await send('Page.navigate',{url});await wait("document.querySelector('#view')?.dataset.servers==='4800'");
+await set('scope','all');assert.equal(await ev('document.querySelector("#progress").max'),4800);
+await set('rate','1024');await click('block');await click('start');
+await wait("document.querySelector('#progress').value>100");await shot('patrol-sweep');
+await wait("document.querySelector('#status').textContent.includes('اكتمل الفحص · في القاعدة')",125000);
+assert.equal(await ev('Object.keys('+db+'.history).length'),4800);
+await wait("document.querySelector('#finalReport').open");
+assert(await ev("document.querySelector('#reportStats .coverage b').textContent==='4,800 / 4,800' && document.querySelectorAll('#reportHalls>div').length===3 && document.querySelector('#reportBase').textContent.includes('القاعدة')"));
+assert(await ev(db+'.runs[0].summary.normal+'+db+'.runs[0].alerts===4800'));
+await shot('dc-final-report');await click('reportClose');await click('recordsOpen');await set('recordFilter','alerts');assert(await ev('document.querySelectorAll("#rows tr.alert").length===20'));
+await ev("window.sampleCsv='';URL.createObjectURL=b=>{b.text().then(s=>window.sampleCsv=s);return 'blob:null/test'};HTMLAnchorElement.prototype.click=()=>{}");await click('csv');
+await wait("window.sampleCsv.startsWith('server,slots_per_rack,')&&window.sampleCsv.split('\\n').length>20");
+await shot('patrol-records');await ev("document.querySelector('#rows button').click()");
+assert(await ev("document.querySelector('#scope').value==='one'&&document.querySelector('#progress').max===1"));
+await set('scope','group');await ev("document.querySelectorAll('.room-pick input')[0].click();document.querySelectorAll('.room-pick input')[2].click()");
+await set('rowFilter','1');await set('slotFilter','2');await set('rule','never');assert(await ev("document.querySelector('#start').disabled"));
+await set('rule','any');assert.equal(await ev("document.querySelector('#progress').max"),20);
+await click('scheduleOpen');await set('repeat','weekly');await click('saveJob');assert.equal(await ev(db+'.jobs.length'),1);
+await ev("document.querySelectorAll('#jobs button')[1].click()");assert.equal(await ev(db+'.jobs[0].enabled'),false);
+await ev("document.querySelectorAll('#jobs button')[1].click()");await shot('patrol-schedule');
+await send('Page.reload');await wait("document.querySelector('#jobCount')?.textContent==='1'");
+await click('lastReport');assert(await ev("document.querySelector('#finalReport').open && document.querySelector('#reportPriority').children.length===6"));await click('reportClose');
+await ev("const clock=Date.now.bind(Date); Date.now=()=>clock()+7200000");
+await wait(db+".runs[0].scheduled && "+db+".runs[0].state==='done'");
+assert(await ev(db+'.jobs[0].at>Date.now()'));
+assert.equal(await ev(db+'.runs[0].count'),20);assert(await ev(db+".runs[0].parked"));
+assert.equal(await ev(db+".history['8:200:2'].count"),2);assert.equal(await ev(db+".history['8:0:2'].count"),1);
+await wait("document.querySelector('#finalReport').open && document.querySelector('#reportStats .coverage b').textContent==='20 / 20'");
+await click('reportClose');await click('lang');await click('scheduleOpen');await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:false});await delay(350);
+assert(await ev("document.documentElement.scrollWidth<=innerWidth&&document.querySelector('#scheduleDialog').getBoundingClientRect().width<=innerWidth"));
+await shot('patrol-mobile');await ev("document.querySelector('#runs article:last-child button').click()");
+assert(await ev("document.querySelector('#reportTitle').textContent==='Final inspection report' && document.querySelector('#reportStats .coverage b').textContent==='4,800 / 4,800' && document.querySelector('#finalReport').scrollWidth<=document.querySelector('#finalReport').clientWidth+1"));
+await shot('dc-report-mobile');await click('reportClose');await ev("document.querySelector('#scheduleDialog').close()");
+await set('scope','one');await click('home');await click('start');await wait("document.querySelector('#finalReport').open && document.querySelector('#reportBase').textContent==='Away from base'");
+await click('reportClose');await set('scope','all');await set('rate','64');await click('start');
+await wait("document.querySelector('#progress').value>0");await ev("window.confirm=()=>true");await click('return');
+await wait("document.querySelector('#finalReport').open && document.querySelector('#finalReport').dataset.state==='cancelled'");
+assert(await ev("Number(document.querySelector('#reportStats .missed b').textContent.replaceAll(',',''))>0"));
+assert.deepEqual(faults,[]);
+console.log('PASS: file:// Arabic 4800-server sweep, auto-dock, alert CSV, group preview, schedule toggle, reload, due weekly run on 20 servers in hall B with virtual clock, bilingual final reports, archived snapshots, mobile fit, no-return completion and partial recall.');
+}finally{if(socket?.readyState===1){socket.send(JSON.stringify({id:99999,method:"Browser.close"}));await new Promise(r=>setTimeout(r,450));socket.close()}if(p.exitCode===null)p.kill();setTimeout(()=>{try{fs.rmSync(dir,{recursive:true,force:true,maxRetries:3,retryDelay:150})}catch{}},500)}})().catch(e=>{console.error(e);process.exitCode=1});
+

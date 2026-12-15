@@ -9,20 +9,20 @@ socket.onmessage=e=>{let m=JSON.parse(e.data);if(m.method==='Runtime.exceptionTh
 function send(method,params={}){return new Promise((r,j)=>{let n=++id;pending.set(n,[r,j]);socket.send(JSON.stringify({id:n,method,params}))})}
 async function ev(expression){let v=await send('Runtime.evaluate',{expression,returnByValue:true});assert(!v.exceptionDetails,v.exceptionDetails?.text);return v.result.value}
 await send('Runtime.enable');await send('Emulation.setDeviceMetricsOverride',{width:1280,height:800,deviceScaleFactor:1,mobile:false});
-const at=(file,query='')=>pathToFileURL(path.join(root,file)).href+query;await send('Page.navigate',{url:at('index.html','?paused=1')});
+const at=(file,query='')=>pathToFileURL(path.join(root,'html',file)).href+query;await send('Page.navigate',{url:at('index.html','?paused=1')});
 let delay=ms=>new Promise(r=>setTimeout(r,ms)),ready=async expr=>{for(let i=0;i<150;i++){try{if(await ev(expr))return}catch{}await delay(100)}throw Error('Not ready: '+expr+' '+JSON.stringify(faults))};
-const ar='مَرصد | محاكي التحكّم بالروبوت وتتبّع الأجسام',en='MARSAD — Robot Navigation and Object Tracking Simulator';
+const expected='Robots Control Simulator';
 for(const [file,selector] of [['index.html','language'],['fleet.html','lang']]){
  await send('Page.navigate',{url:at(file,'?paused=1&lang=ar')});await ready("!!document.querySelector('#pause')?.onclick");
  for(const lang of ['ar','en','ar']){
   await ev("(()=>{let e=document.getElementById('"+selector+"');e.value='"+lang+"';e.dispatchEvent(new Event('change'))})()");
-  let expected=lang==='ar'?ar:en;
+  assert.equal(await ev('document.documentElement.lang'),lang);
   assert.equal(await ev("document.querySelector('h1').textContent"),expected);
   assert((await ev("document.title")).startsWith(expected));
   await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:false});
   await delay(80);assert(await ev("(()=>{let a=document.querySelector('header h1').getBoundingClientRect(),b=document.querySelector('header select').getBoundingClientRect();return a.width>20&&a.left>=0&&a.right<=innerWidth+1&&(a.right<=b.left+1||b.right<=a.left+1)&&document.documentElement.scrollWidth<=innerWidth+1})()"),file+' mobile '+lang);
  }console.log(file+' / heading and tab / AR > EN > AR / mobile: OK')
 }
-for(const f of ['classic.html','yard-v2.html']){let s=fs.readFileSync(path.join(root,f),'utf8');assert(s.includes('<h1>'+ar+'</h1>')&&s.includes('<title>'+ar));}assert.deepEqual(faults,[]);console.log('Legacy viewers: branded; runtime errors: 0');
+for(const f of ['classic.html','yard-v2.html']){let s=fs.readFileSync(path.join(root,'html',f),'utf8');assert(s.includes('<h1>'+expected+'</h1>')&&s.includes('<title>'+expected));}assert.deepEqual(faults,[]);console.log('Legacy viewers: branded; runtime errors: 0');
 }finally{if(socket?.readyState===1){socket.send(JSON.stringify({id:99999,method:"Browser.close"}));await new Promise(r=>setTimeout(r,450));socket.close()}if(p.exitCode===null)p.kill();setTimeout(()=>{try{fs.rmSync(dir,{recursive:true,force:true,maxRetries:3,retryDelay:150})}catch{}},500)}})().catch(e=>{console.error(e);process.exitCode=1});
 

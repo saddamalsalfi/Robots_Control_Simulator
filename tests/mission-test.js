@@ -1,5 +1,5 @@
 'use strict';
-const assert=require('node:assert/strict'),A=require('../atlas'),Y=A.Y;const base=()=>A.attach(new Y.Nav()),arr=(q,n)=>Y.dist(q,[n.x,n.y]);
+const assert=require('node:assert/strict'),A=require('../js/atlas'),Y=A.Y;const base=()=>A.attach(new Y.Nav()),arr=(q,n)=>Y.dist(q,[n.x,n.y]);
 function run(n,{blocked=false,traffic=false,cap=3.4,limit=250}={}){let maxRoad=0,minGate=Infinity,k=0;for(;k<limit*20&&!n.done;k++){let bs=Y.obstacles(blocked).concat(traffic?Y.traffic(n.t).concat(A.localTraffic(n.t)):[]);n.speedLimit=cap;n.step(.05,Y.scan(n,bs));assert(n.v<=cap+1e-6);maxRoad=Math.max(maxRoad,A.closest([n.x,n.y]).d);for(let b of Y.obstacles(blocked))minGate=Math.min(minGate,Math.hypot(n.x-b.x,n.y-b.y)-b.rad)}
 assert.equal(n.state,'arrived','not arrived at '+JSON.stringify(n.userGoal));assert(arr(n.userGoal.p,n)<.312);assert(maxRoad<2.55,'left road');assert(minGate>.80);return [n.distance.toFixed(1),n.t.toFixed(1),arr(n.userGoal.p,n).toFixed(2),n.missionReplans].join(' / ')}
 console.log('Network: '+Object.keys(Y.P).length+' intersections; '+Y.edges.length+' links; '+Y.edges.reduce((v,e)=>v+Y.dist(Y.P[e[0]],Y.P[e[1]]),0).toFixed(1)+' road metres');

@@ -2,8 +2,8 @@
 *.cmd text eol=crlf
 *.png binary
 # Integrity-sensitive sources are hashed by rollback scripts; do not translate bytes.
-geo.html -text
-geo-v1.html -text
-index.html -text
-tower-v9.html -text
+html/geo.html -text
+html/geo-v1.html -text
+html/index.html -text
+html/tower-v9.html -text
 vendor/three.min.js -text

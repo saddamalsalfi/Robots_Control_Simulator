@@ -1,5 +1,5 @@
 'use strict';
-const assert=require('node:assert/strict'), A=require('../atlas'),Y=A.Y,W=require('../field-world'),C=require('../clearance'),O=require('../field-optics');
+const assert=require('node:assert/strict'), A=require('../js/atlas'),Y=A.Y,W=require('../js/field-world'),C=require('../js/clearance'),O=require('../js/field-optics');
 const pose=t=>({x:-42+Math.min(64,t*.56),y:-23,yaw:0}),h=(d)=>JSON.stringify(d.record);
 function series(seed,profile='mixed',tape=null,offset=0){let d=new W.Director({seed,profile,density:'busy',tape}),summary={};for(let i=0;i<=3600;i++){let t=i/20,p=pose(t);p.x+=offset;let n=d.record.length,packet=d.step(t,p);assert(d.active.length<=3);assert(packet.entities.every(a=>Number.isFinite(a.x+a.y+a.yaw)&&a.rad>0));
 if(d.record.length>n&&!tape){let e=d.record.at(-1);assert(Math.hypot(e.x-p.x,e.y-p.y)>=8);assert(W.actors(e,t).every(a=>Math.hypot(a.x-p.x,a.y-p.y)>=a.rad+4.1));}

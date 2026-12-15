@@ -1,5 +1,7 @@
 # Source-to-repository inventory
 
+> Historical review snapshot. For the current layout, see the [repository map](../README.md#architecture-and-repository-map). Browser pages, scripts and styles have since moved to `html/`, `js/` and `css/`.
+
 All relative paths in the first column refer to the supplied application folder. The original files remain there. Runtime scripts, HTML, CSS, the vendor directory and geographic samples retain their original bytes. Regenerated measurements go to an ignored output directory, not the reference reports.
 
 | Supplied file | Review tree | Reason |
@@ -72,7 +74,7 @@ All relative paths in the first column refer to the supplied application folder.
 | `instrumentation.js` | `instrumentation.js` | Unchanged |
 | `lens.js` | `lens.js` | Unchanged |
 | `locale.js` | `locale.js` | Unchanged |
-| `marsad-brand.css` | `marsad-brand.css` | Unchanged |
+| Original brand stylesheet | `css/rcs-brand.css` | Renamed with the simulator |
 | `math.js` | `math.js` | Unchanged |
 | `mission-browser-test.js` | `tests/mission-browser-test.js` | Relocated harness; only path wiring changed |
 | `mission-console.js` | `mission-console.js` | Unchanged |

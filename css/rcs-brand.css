@@ -1,0 +1,13 @@
+/* System wordmark: allow wrapping instead of clipping the simulator name. */
+#console header .brand,#station header .brand{min-width:0;flex:1}
+#console header .brand h1,#station header .brand h1{font-size:clamp(15px,1.65vw,25px);line-height:1.28;text-wrap:balance}
+#console header .brand .over,#station header .brand small{letter-spacing:normal}
+@media(max-width:700px){#console header .brand h1,#station header .brand h1{font-size:clamp(12px,2.7vw,17px);line-height:1.2}#console header .call{display:none}#station header .brand i{display:none}}
+#console header .brand > div, #station header .brand > div {min-width:0}
+#console header .brand h1, #station header .brand h1 {direction:ltr;overflow-wrap:anywhere}
+@media(max-width:520px){
+  #console header .brand .emblem, #console header .brand .over,
+  #station header .brand small {display:none}
+  #console .headtools {min-width:0;flex-wrap:wrap;justify-content:flex-end;max-width:62%}
+  #console header .brand h1, #station header .brand h1 {font-size:13px}
+}

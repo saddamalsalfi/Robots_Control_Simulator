@@ -1,6 +1,6 @@
 'use strict';
 const {root, outputs} = require('../scripts/paths.cjs');
-const M=require('../math'),{world,scenes}=require('../world'),{Robot}=require('../robot'),{associate,errors,behavior}=require('../evaluation');
+const M=require('../js/math'),{world,scenes}=require('../js/world'),{Robot}=require('../js/robot'),{associate,errors,behavior}=require('../js/evaluation');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const dev=process.argv.includes('--dev'),seeds=dev?[17,21]:[617,684,729,803,916,987],labels=['continue','turn','stop'],hs=[5,10,20],times=[];
 function bucket(){return {eligible:0,matched:0,ids:0,extra:0,switchAtCross:0,switchNearCover:0,rows:[],cm:{cv:Array.from({length:3},()=>[0,0,0]),map:Array.from({length:3},()=>[0,0,0])}}}

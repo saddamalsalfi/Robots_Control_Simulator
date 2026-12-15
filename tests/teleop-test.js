@@ -1,5 +1,5 @@
 'use strict';
-const assert=require('node:assert/strict'),{Drive}=require('../teleop');let d=new Drive(),field={front:9,cap:1.6},cmd=(s=field)=>d.command(.05,s),zero=()=>({v:0,w:0,z:0});
+const assert=require('node:assert/strict'),{Drive}=require('../js/teleop');let d=new Drive(),field={front:9,cap:1.6},cmd=(s=field)=>d.command(.05,s),zero=()=>({v:0,w:0,z:0});
 d.press('x','fwd');assert.deepEqual(cmd(),zero());d.take();assert.deepEqual(cmd(),zero());
 d.press('w','fwd');d.press('a','left');for(let i=0;i<80;i++)cmd();assert.equal(d.out.v,1.25);assert(d.out.w>0);d.up('a');assert.equal(cmd().w,0);d.up('w');assert.deepEqual(cmd(),zero());
 d.press('s','back');for(let i=0;i<50;i++)cmd();assert.equal(d.out.v,-.45);d.stop();d.press('w','fwd');assert.deepEqual(cmd(),zero());assert.equal(d.release(),false);d.unlock();assert.deepEqual(cmd(),zero());

@@ -8,7 +8,7 @@ try{let port;for(let i=0;i<140;i++){await new Promise(r=>setTimeout(r,100));try{
 socket.onmessage=e=>{let m=JSON.parse(e.data);if(m.method==='Runtime.exceptionThrown')faults.push(m.params.exceptionDetails.text);if(m.id&&pending.has(m.id)){let [r,j]=pending.get(m.id);pending.delete(m.id);m.error?j(Error(m.error.message)):r(m.result)}};
 function send(method,params={}){return new Promise((r,j)=>{let n=++id;pending.set(n,[r,j]);socket.send(JSON.stringify({id:n,method,params}))})}
 async function ev(expression){let v=await send('Runtime.evaluate',{expression,returnByValue:true});assert(!v.exceptionDetails,v.exceptionDetails?.text);return v.result.value}
-await send('Runtime.enable');await send('Emulation.setDeviceMetricsOverride',{width:1366,height:768,deviceScaleFactor:1,mobile:false});await send('Page.navigate',{url:pathToFileURL(path.join(root,'index.html')).href+'?paused=1&scene=street'});
+await send('Runtime.enable');await send('Emulation.setDeviceMetricsOverride',{width:1366,height:768,deviceScaleFactor:1,mobile:false});await send('Page.navigate',{url:pathToFileURL(path.join(root,'html','index.html')).href+'?paused=1&scene=street'});
 
 
 for(let i=0;i<150;i++){await new Promise(r=>setTimeout(r,100));if(await ev("!!document.querySelector('#pause')?.onclick"))break}assert(await ev("!!document.querySelector('#pause').onclick"),JSON.stringify(faults));

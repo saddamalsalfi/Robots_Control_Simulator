@@ -1,5 +1,5 @@
 'use strict';
-const assert=require('node:assert/strict'),G=require('../geo-core'),samples=require('../geo-samples');
+const assert=require('node:assert/strict'),G=require('../js/geo-core'),samples=require('../js/geo-samples');
 for(let [id,v] of Object.entries(samples)){let site=G.area(v.lat,v.lng,v.r),net=G.build(site,v.ways),[a,b]=G.suggest(net),r=G.route(net,a,b);assert(r&&r.len>10&&net.buildings.length&&net.edges.length);assert(net.edges.every(e=>[...e.a,...e.b].every(c=>Math.abs(c)<site.r+1e-5)));
 let run=new G.Run(r);for(let i=0;i<15000&&run.state!=='arrived';i++)run.step(.05);assert.equal(run.state,'arrived');assert(G.dist(run.p,b.p)<.01);assert(Math.abs(run.trip-r.len)<.01);
 let ll=site.ll(run.p);assert(G.dist(site.xy(ll.lat,ll.lng),b.p)<1e-6);assert.equal(G.snap(net,[v.r+2,0]),null);console.log(id+': '+net.edges.length+' road segments, '+net.buildings.length+' footprints; '+r.len.toFixed(1)+' m; arrived in '+run.t.toFixed(2)+' simulated s.')}

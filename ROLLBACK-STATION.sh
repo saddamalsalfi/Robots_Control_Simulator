@@ -3,10 +3,10 @@ set -eu
 target=${1:?usage: ROLLBACK.sh path/to/entry-copy.html}
 here=$(cd -- "$(dirname -- "$0")" && pwd)
 test -f "$target" && test ! -L "$target"
-base=$(sha256sum "$here/tower-v9.html" | cut -d' ' -f1)
+base=$(sha256sum "$here/html/tower-v9.html" | cut -d' ' -f1)
 current=$(sha256sum "$target" | cut -d' ' -f1)
-test "$base" = "95e83bf465217709ee16347c0ed1678de25ddba16964f03528e486c72aafefeb"
-case "$current" in d48febc90c47c645d696a04e4ae6cf2cf714308c9c568f93949ee3014a58f12f|95e83bf465217709ee16347c0ed1678de25ddba16964f03528e486c72aafefeb) ;; *) echo 'Unexpected entry checksum' >&2; exit 2;; esac
-cp -- "$here/tower-v9.html" "$target"
-cmp -- "$here/tower-v9.html" "$target"
+test "$base" = "cf7ee018e6b17ad85156223d1e4a5bf46918696333bf08b3564deaa1b42a3866"
+case "$current" in 9d2d41dc477c509744bdfcf9035b8c367108813ae95471a6166877f41b558e35|cf7ee018e6b17ad85156223d1e4a5bf46918696333bf08b3564deaa1b42a3866) ;; *) echo 'Unexpected entry checksum' >&2; exit 2;; esac
+cp -- "$here/html/tower-v9.html" "$target"
+cmp -- "$here/html/tower-v9.html" "$target"
 echo 'Restored remote-drive station entry'

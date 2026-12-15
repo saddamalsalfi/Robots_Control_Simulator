@@ -8,7 +8,7 @@ try{let port;for(let i=0;i<140;i++){await new Promise(r=>setTimeout(r,100));try{
 socket.onmessage=e=>{let m=JSON.parse(e.data);if(m.method==='Runtime.exceptionThrown')faults.push(m.params.exceptionDetails.text);if(m.id&&pending.has(m.id)){let [r,j]=pending.get(m.id);pending.delete(m.id);m.error?j(Error(m.error.message)):r(m.result)}};
 function send(method,params={}){return new Promise((r,j)=>{let n=++id;pending.set(n,[r,j]);socket.send(JSON.stringify({id:n,method,params}))})}
 async function ev(expression){let v=await send('Runtime.evaluate',{expression,returnByValue:true});assert(!v.exceptionDetails,v.exceptionDetails?.text);return v.result.value}
-await send('Runtime.enable');await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1100,deviceScaleFactor:1,mobile:false});await send('Page.navigate',{url:pathToFileURL(path.join(root,'classic.html')).href});
+await send('Runtime.enable');await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1100,deviceScaleFactor:1,mobile:false});await send('Page.navigate',{url:pathToFileURL(path.join(root,'html','classic.html')).href});
 for(let i=0;i<80;i++){await new Promise(r=>setTimeout(r,100));if(await ev("!!document.getElementById('demo')?.onclick"))break}
 await ev("document.getElementById('demo').click()");assert.equal(await ev("document.getElementById('clock').textContent"),'3.0 s');assert((await ev("document.querySelectorAll('#paths tr').length"))>=2);
 await ev("document.getElementById('pin').click();document.getElementById('advance').click()");assert.equal(await ev("document.getElementById('clock').textContent"),'5.0 s');assert((await ev("document.getElementById('score').textContent")).includes('FDE'));console.log('PASS freeze at 3.0 s; score revealed at 5.0 s');
